@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Smart Water</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; }
+        .sidebar-item:hover { background: rgba(59, 130, 246, 0.1); color: #2563eb; }
+        .sidebar-item.active { background: #2563eb; color: white; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col fixed h-full">
+        <div class="p-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold">W</div>
+                <span class="text-xl font-bold text-slate-800">Smart Water</span>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="#" onclick="showSection('stats')" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                Dashboard
+            </a>
+            <a href="#" onclick="showSection('consumers')" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                Consumers
+            </a>
+            <a href="#" onclick="showSection('readings')" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                Meter Readings
+            </a>
+            <a href="#" onclick="showSection('complaints')" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                Complaints
+            </a>
+            <a href="#" onclick="showSection('team')" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                Team Management
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-100">
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 flex-1 p-8">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 id="sectionTitle" class="text-3xl font-bold text-slate-800">Dashboard Overview</h2>
+                <p class="text-slate-500 mt-1">Welcome back, Administrator</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="leakageNotification" class="hidden animate-bounce px-4 py-2 bg-red-100 text-red-700 rounded-full border border-red-200 text-sm font-semibold">
+                    ⚠️ Possible Leakage Detected
+                </div>
+                <div class="flex items-center gap-3 bg-white p-2 pr-4 rounded-2xl shadow-sm border border-slate-100">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff" class="w-10 h-10 rounded-xl" alt="Admin">
+                    <span class="font-semibold text-slate-700">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sections -->
+        <div id="statsSection">
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Total Consumers</p>
+                    <h3 id="statConsumers" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Active Connections</p>
+                    <h3 id="statConnections" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Pending Complaints</p>
+                    <h3 id="statComplaints" class="text-3xl font-bold text-slate-800 mt-2 text-orange-500">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Unpaid Bills</p>
+                    <h3 id="statUnpaid" class="text-3xl font-bold text-slate-800 mt-2 text-red-500">0</h3>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h4 class="text-xl font-bold text-slate-800 mb-6">Zone-wise Water Supply Status</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b border-slate-100">
+                                <tr>
+                                    <th class="pb-4 font-semibold text-slate-600">Zone Name</th>
+                                    <th class="pb-4 font-semibold text-slate-600">Status</th>
+                                    <th class="pb-4 font-semibold text-slate-600">Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="zoneTableBody">
+                                <!-- Zone data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h4 class="text-xl font-bold text-slate-800 mb-6">System Health</h4>
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600">Server Latency</span>
+                            <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">EXCELLENT</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600">Database Uptime</span>
+                            <span class="text-slate-800 font-bold">99.9%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600">API Gateway</span>
+                            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consumer Management Section -->
+        <div id="consumersSection" class="hidden">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h4 class="text-xl font-bold text-slate-800">Consumer Registry</h4>
+                    <button onclick="openModal('addConsumerModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20">
+                        + Add New Consumer
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="border-b border-slate-100">
+                            <tr>
+                                <th class="pb-4 font-semibold text-slate-600">Name</th>
+                                <th class="pb-4 font-semibold text-slate-600">Meter ID</th>
+                                <th class="pb-4 font-semibold text-slate-600">Zone</th>
+                                <th class="pb-4 font-semibold text-slate-600">Payment</th>
+                                <th class="pb-4 font-semibold text-slate-600">Status</th>
+                                <th class="pb-4 font-semibold text-slate-600">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumerTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Modal -->
+        <div id="detailsModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl p-8 overflow-y-auto max-h-[90vh]">
+                <div class="flex justify-between items-center mb-8">
+                    <h4 class="text-2xl font-bold text-slate-800">Consumer History & Details</h4>
+                    <button onclick="closeModal('detailsModal')" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <div id="detailsContent" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Loaded dynamically -->
+                </div>
+                <div class="mt-10">
+                    <h5 class="font-bold text-slate-800 mb-4">Billing History</h5>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3">Units</th>
+                                    <th class="p-3">Amount</th>
+                                    <th class="p-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailsBillBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meter Reading Section -->
+        <div id="readingsSection" class="hidden">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 max-w-2xl mx-auto">
+                <h4 class="text-xl font-bold text-slate-800 mb-8">Record New Reading</h4>
+                <form id="readingForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Meter ID</label>
+                        <input type="text" id="readMeterId" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Current Reading (Units)</label>
+                        <input type="number" step="0.01" id="readCurrent" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Reading Date</label>
+                        <input type="date" id="readDate" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all">
+                        Generate Bill Automatically
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Complaints Section -->
+        <div id="complaintsSection" class="hidden">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <h4 class="text-xl font-bold text-slate-800 mb-8">Reported Issues</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="border-b border-slate-100">
+                            <tr>
+                                <th class="pb-4 font-semibold text-slate-600">Consumer</th>
+                                <th class="pb-4 font-semibold text-slate-600">Type</th>
+                                <th class="pb-4 font-semibold text-slate-600">Description</th>
+                                <th class="pb-4 font-semibold text-slate-600">Status</th>
+                                <th class="pb-4 font-semibold text-slate-600">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Management Section -->
+        <div id="teamSection" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-white p-8 rounded-3xl shadow-sm border border-slate-100 h-fit">
+                    <h4 class="text-xl font-bold text-slate-800 mb-6">Add New Staff</h4>
+                    <form id="addAdminForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Username</label>
+                            <input type="text" id="newAdminUser" required class="w-full px-4 py-3 bg-slate-50 border rounded-xl outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1 relative">
+                                    <input type="password" id="newAdminPass" required class="w-full px-4 py-3 bg-slate-50 border rounded-xl outline-none" placeholder="••••••••">
+                                    <button type="button" onclick="togglePassword('newAdminPass')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    </button>
+                                </div>
+                                <button type="button" onclick="fillRandomPassword('newAdminPass')" class="px-3 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-all" title="Generate Random">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700">Create Account</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h4 class="text-xl font-bold text-slate-800 mb-6">Current Administrators</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b">
+                                <tr>
+                                    <th class="pb-4">Username</th>
+                                    <th class="pb-4">Role</th>
+                                    <th class="pb-4">Joined Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Consumer Modal -->
+    <div id="addConsumerModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl p-8 overflow-y-auto max-h-[90vh]">
+            <div class="flex justify-between items-center mb-8">
+                <h4 class="text-2xl font-bold text-slate-800">Add New Consumer</h4>
+                <button onclick="closeModal('addConsumerModal')" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="addConsumerForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
+                    <input type="text" id="consName" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+                    <input type="email" id="consEmail" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Phone</label>
+                    <input type="text" id="consPhone" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Zone</label>
+                    <select id="consZone" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                        <option value="1">North Zone</option>
+                        <option value="2">South Zone</option>
+                        <option value="3">East Zone</option>
+                        <option value="4">West Zone</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Meter ID</label>
+                    <input type="text" id="consMeter" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Connection Type</label>
+                    <select id="consType" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                        <option value="Domestic">Domestic</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Industrial">Industrial</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Address</label>
+                    <textarea id="consAddress" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none h-24"></textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Login Password (randomly received or generated)</label>
+                    <div class="flex gap-2">
+                        <div class="flex-1 relative">
+                            <input type="password" id="consPass" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none" placeholder="Enter password or click generate">
+                            <button type="button" onclick="togglePassword('consPass')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>
+                        </div>
+                        <button type="button" onclick="fillRandomPassword('consPass')" class="px-4 bg-blue-50 text-blue-600 rounded-xl font-bold hover:bg-blue-100 transition-all flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Generate
+                        </button>
+                    </div>
+                </div>
+                <div class="md:col-span-2 flex gap-4 pt-4">
+                    <button type="button" onclick="closeModal('addConsumerModal')" class="flex-1 px-6 py-4 border border-slate-200 rounded-xl font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="flex-1 px-6 py-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700">Save Consumer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
